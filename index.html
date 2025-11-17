@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي في أمن المعلومات</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* خط مخصص لتحسين العرض بالعربية */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* تنسيقات مخصصة للإجابات */
+        .correct {
+            background-color: #d1fae5 !important;
+            border-color: #059669 !important;
+            color: #065f46;
+        }
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #b91c1c;
+        }
+        .correct-answer {
+            background-color: #c7d2fe;
+            border-color: #4338ca;
+            color: #312e81;
+        }
+        
+        /* لضمان عرض الأسئلة الإنجليزية بشكل صحيح من اليسار لليمين */
+        .ltr-text {
+            text-align: left;
+            direction: ltr;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- حاوية الاختبار -->
+    <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-2xl shadow-xl max-w-3xl w-full">
+        <h1 class="text-2xl sm:text-3xl font-bold mb-2 text-center text-indigo-700">اختبار في أمن المعلومات</h1>
+        
+        <!-- شريط التقدم -->
+        <div class="flex justify-between items-center mb-4 text-gray-600">
+            <span id="question-counter" class="text-sm sm:text-base"></span>
+            <span id="score" class="text-sm sm:text-base font-bold"></span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+            <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- السؤال والاختيارات -->
+        <h2 id="question-text" class="text-lg sm:text-xl mb-6 font-semibold ltr-text"></h2>
+        <div id="options-container" class="space-y-3">
+            <!-- سيتم ملء الاختيارات هنا بواسطة جافاسكريبت -->
+        </div>
+
+        <!-- رسالة الإجابة -->
+        <div id="feedback" class="mt-5 text-lg font-bold h-6"></div>
+
+        <!-- زر التالي -->
+        <button id="next-btn" class="hidden mt-6 w-full bg-indigo-600 text-white p-3 rounded-lg hover:bg-indigo-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+            السؤال التالي
+        </button>
+    </div>
+
+    <!-- حاوية النتائج -->
+    <div id="results-container" class="hidden bg-white p-8 rounded-2xl shadow-xl max-w-3xl w-full text-center">
+        <h2 class="text-3xl font-bold mb-4 text-indigo-700">النتائج النهائية</h2>
+        <p id="final-score" class="text-2xl mb-8 text-gray-800"></p>
+        <p id="final-percentage" class="text-4xl font-bold mb-8"></p>
+        <button id="restart-btn" class="w-full bg-indigo-600 text-white p-3 rounded-lg hover:bg-indigo-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50">
+            إعادة الاختبار
+        </button>
+    </div>
+
+    <script>
+        // 1. تعريف بنك الأسئلة
+        const questions = [
+            {
+                question: "Hardware refers to:",
+                options: [
+                    "Physical components that you can see and touch",
+                    "Programs stored on the computer",
+                    "Drivers",
+                    "The Operating System"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the main purpose of cryptography?",
+                options: [
+                    "to send messages",
+                    "To Encrypt Data",
+                    "to break ciphers",
+                    "to store information"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Using a Caesar cipher with a shift of 7, what is the ciphertext for the plaintext \"SECURITY\"?",
+                options: [
+                    "ZLJBYPAF",
+                    "MGYTRE",
+                    "GBVDEW",
+                    "GHKOIH"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "The process of changing plaintext into ciphertext is known as:",
+                options: [
+                    "decryption",
+                    "Encryption",
+                    "substitution",
+                    "transposition"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: ".............. algorithm transforms plaintext to ciphertest",
+                options: [
+                    "Encryption",
+                    "decryption",
+                    "either (a) or (b)",
+                    "neither (a) nor (b)"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: ".............. algorithm transforms ciphertext to plaintext",
+                options: [
+                    "encryption",
+                    "Decryption",
+                    "either (a) or (b)",
+                    "neither (a) nor (b)"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "If the keyword in a Vigenère cipher is \"KEY\" and the plaintext is \"ATTACK,\" what is the ciphertext?",
+                options: [
+                    "KXRKGI",
+                    "RSJB",
+                    "AOUVN",
+                    "SDCVB"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "With the keyword \"QUIZ\" and the plaintext \"RESULT,\" what is the resulting ciphertext in the Vigenère cipher?",
+                options: [
+                    "HYATBN",
+                    "KHUYGFC",
+                    "CGFDT",
+                    "MKVHF"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is a Caesar cipher?",
+                options: [
+                    "polyalphabetic substitution",
+                    "A shift cipher with a fixed number of positions.",
+                    "transposition cipher",
+                    "block cipher"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the Vigenère cipher, what is used to determine the shift for each letter?",
+                options: [
+                    "single number",
+                    "A repeating keyword.",
+                    "random number",
+                    "plaintext length"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In a simple substitution cipher, how many mappings are there for 26 letters?",
+                options: [
+                    "26 fixed shifts",
+                    "One unique replacement per letter.",
+                    "multiple replacements per letter",
+                    "no mappings needed"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What happens to 'J' in the Playfair cipher key square?",
+                options: [
+                    "it is removed",
+                    "It is replaced with 'I'.",
+                    "it is shifted to the end",
+                    "it is ignored"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the output of a Caesar cipher with shift 3 on 'A'?",
+                options: [
+                    "D.",
+                    "x",
+                    "a",
+                    "z"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In symmetric encryption, how many keys are used?",
+                options: [
+                    "two different keys",
+                    "One shared key.",
+                    "no keys",
+                    "multiple public keys"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In public key cryptography, who can use the public key?",
+                options: [
+                    "only the owner",
+                    "Anyone to encrypt.",
+                    "only for decryption",
+                    "no one"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Using the Caesar Cipher with Key K=3, encrypt the word \"ATTACK“",
+                options: [
+                    "TWMRFGEOP",
+                    "DWWDFN",
+                    "ACIL",
+                    "LOMTR"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is a block cipher in encryption?",
+                options: [
+                    "A cipher that operates on individual bits of data.",
+                    "A cipher that processes data one block at a time.",
+                    "A cipher used only in asymmetric encryption.",
+                    "A cipher that doesn't require a key."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the purpose of data formatting in encryption?",
+                options: [
+                    "To make data more readable.",
+                    "To reduce data size.",
+                    "To improve data integrity.",
+                    "To select an encryption algorithm."
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Which statement about block and stream ciphers is true?",
+                options: [
+                    "Stream ciphers work on fixed-size blocks of data.",
+                    "Block ciphers are generally slower than stream ciphers.",
+                    "Block ciphers process data in blocks, while stream ciphers process data bit by bit.",
+                    "Stream ciphers are mainly used for bulk file encryption."
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the main idea behind the Caesar Cipher?",
+                options: [
+                    "A) Replacing letters with random symbols",
+                    "B) Shifting each letter by a fixed number of positions",
+                    "C) Reversing the entire text",
+                    "D) Using matrix multiplication"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Using the Vigenère cipher with the key \"KEY\", encrypt the plaintext \"CYBER\". What is the resulting ciphertext?",
+                options: [
+                    "MMNRIP",
+                    "B. MCZOV",
+                    "C. DRECBHM",
+                    "D. DRESCBH"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Using the Vigenère cipher, the plaintext \"ATTACKATDAWN\" is encrypted with the keyword \"LEMON\"",
+                options: [
+                    "LXFOPVEFRNHR",
+                    "LXFOPVERNHR",
+                    "LXEOPVFRNHR",
+                    "LXFOPVFRNHR"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following ciphers is an example of a \"Polyalphabetic Cipher\" and uses a repeating \"keyword\"?",
+                options: [
+                    "caesar Cipher",
+                    "playfair Cipher",
+                    "hill Cipher",
+                    "Vigenère Cipher"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Which of the following best describes how the Vigenère cipher improves upon the Caesar cipher?",
+                options: [
+                    "It replaces letters with symbols to make frequency analysis impossible",
+                    "It applies multiple Caesar ciphers in sequence, each with a different shift value determined by a keyword",
+                    "It encrypts data by converting plaintext into binary and applying XOR operations",
+                    "It reverses the plaintext and then applies a single fixed Caesar shift"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "The Caesar Cipher decryption function, D(C) is given by which mathematical expression?",
+                options: [
+                    "A. D(C)=(C+K) mod 26",
+                    "B. D(C)=(P+K) mod 26",
+                    "C. D(C)=(C−K) mod 26",
+                    "D. D(C)=(P−K) mod 26"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In the Caesar cipher, if the key (K) = 3, what happens to each letter in the plaintext?",
+                options: [
+                    "It is shifted 3 positions backward",
+                    "It is reversed",
+                    "It is shifted 3 positions forward in the alphabet",
+                    "It stays the same"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "2. Which of the following is an example of a Polyalphabetic Cipher?",
+                options: [
+                    "A) caesar Cipher",
+                    "B) hill Cipher",
+                    "C) Vigenère Cipher",
+                    "D) playfair Cipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is cipher text?",
+                options: [
+                    "The original readable message",
+                    "The coded message after encryption",
+                    "The name of the encryption algorithm",
+                    "The secret password"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the Playfair Cipher, when encrypting a pair of repeated letters such as “LL” in the word “HELLO,” what happens according to the encryption rules?",
+                options: [
+                    "One of the two letters is deleted to avoid repetition",
+                    "The two letters are encrypted as they are using the same row",
+                    "The letter ‘X’ is inserted between the two letters before encryption.",
+                    "A different key is used to encrypt the repeated pair"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "The Vigenère cipher uses:",
+                options: [
+                    "One fixed shift for all letters",
+                    "Multiple Caesar ciphers with different shifts",
+                    "Numbers instead of letters",
+                    "Only one alphabet"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is a weakness of Classical Ciphers like Caesar and Vigenère?",
+                options: [
+                    "They require high computational power",
+                    "They are vulnerable to frequency analysis attacks.",
+                    "They only work for images and audio files",
+                    "They require two keys instead of one"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the main reason for the transition from Classical Encryption to Modern Encryption?",
+                options: [
+                    "To simplify encryption algorithms for manual use",
+                    "To increase complexity and provide higher computational security",
+                    "To make ciphers easier to break",
+                    "To reduce key length and processing time"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the main goal of cryptography?",
+                options: [
+                    "To make data storage faster",
+                    "To ensure confidentiality, integrity, and authenticity of data",
+                    "To compress data efficiently",
+                    "To speed up data transmission"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "The process of changing plaintext into ciphertext is known as:",
+                options: [
+                    "A.decryption",
+                    "B. Encryption",
+                    "C.substitution",
+                    "D.transposition"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "5. The Caesar Cipher is an example of:",
+                options: [
+                    "A. Substitution cipher",
+                    "B. Transposition cipher",
+                    "C. Block cipher",
+                    "D. Stream cipher"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the primary goal of database encryption?",
+                options: [
+                    "a) To make them faster to search",
+                    "b) To protect data from unauthorized access or modification",
+                    "c) To reduce the storage space used",
+                    "d) To make them compatible with all software"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Caesar and Vigenère are examples of.",
+                options: [
+                    "Modern ciphers",
+                    "Asymmetric ciphers",
+                    "Stream ciphers",
+                    "Classical ciphers"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "In the Caesar cipher, how is encryption mathematically expressed?",
+                options: [
+                    "C = (P - k) \\mod 26",
+                    "C = (P + k) \\mod 10",
+                    "C = (P + k) \\mod 26",
+                    "C = P \\times k \\mod 26"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which data format is categorized as Voice ?",
+                options: [
+                    ".pdf",
+                    ".mp4",
+                    ".wav",
+                    ".gif"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which of the following is a type of symmetric encryption?",
+                options: [
+                    "A. RSA",
+                    "B. Blowfish",
+                    "C. Diffie-Hellman",
+                    "D. El-Gamal"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In symmetric encryption, the same key is used for:",
+                options: [
+                    "A) Only encryption",
+                    "B) Only decryption",
+                    "C) Both encryption and decryption",
+                    "D) Generating public keys"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In Vigenère cipher, if the plaintext is \"CODE\" and the keyword is \"RADIO\", what is the ciphertext for the first letter?",
+                options: [
+                    "C",
+                    "O",
+                    "M",
+                    "T"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What is a key in cryptographic systems?",
+                options: [
+                    "Information used in a cipher, known only to sender and receiver",
+                    "The same as the ciphertext",
+                    "A random string that replaces plaintext",
+                    "The number of letters in the message"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In the Caesar cipher, if the key is 3, what is the ciphertext for the plaintext \"HELLO\"?",
+                options: [
+                    "a) KHOOR",
+                    "b) EBIIL",
+                    "c) IFMMP",
+                    "d) JGNNQ"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which key is used for decryption in asymmetric encryption?",
+                options: [
+                    "Public key",
+                    "Shared key",
+                    "Secret code",
+                    "Private key"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What is the main characteristic of a Simple Substitution cipher?",
+                options: [
+                    "It uses a series of keys",
+                    "It operates on larger groups of letters",
+                    "It operates on single letters",
+                    "It uses matrix multiplication"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "The …......... is the message after transformation.",
+                options: [
+                    "encipher",
+                    "plaintext",
+                    "decipher",
+                    "Ciphertext"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What does a key do in encryption",
+                options: [
+                    "Changes the color of text",
+                    "Is used to lock the file",
+                    "Is used to control the encryption process",
+                    "Is the same as ciphertext"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In symmetric encryption, the key used for encryption and decryption is:",
+                options: [
+                    "A. Different for each process",
+                    "B. Publicly available",
+                    "C. The same for both processes",
+                    "D. Automatically generated by the system"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which of the following is an example of an asymmetric (public key) encryption algorithm?",
+                options: [
+                    "DES",
+                    "Blowfish",
+                    "RSA",
+                    "AES"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "The Hill Cipher uses a matrix-based encryption approach. Which of the following statements is most accurate regarding its security characteristics?",
+                options: [
+                    "The Hill Cipher is perfectly secure because it uses matrix multiplication to mix plaintext characters.",
+                    "Its security depends on the invertibility of the key matrix modulo 26; if not invertible, decryption becomes impossible.",
+                    "The Hill Cipher prevents all known cryptanalysis techniques, including known-plaintext attacks.",
+                    "The Hill Cipher’s strength comes solely from the length of the plaintext message, not from the key properties."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which classical cipher uses matrices and linear algebra (matrix multiplication) to encrypt blocks of letters?",
+                options: [
+                    "Hill Cipher",
+                    "vigenère Cipher",
+                    "playfair Cipher",
+                    "rot13"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In the field of cryptology, what is the study of principles and methods for breaking codes without knowing the key called?",
+                options: [
+                    "a) Cryptography",
+                    "b) Cryptology",
+                    "c) Steganography",
+                    "d) Cryptanalysis."
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "In a caeser cipher, if the shift is 4 which letter does the letter 'A' become",
+                options: [
+                    "E",
+                    "B",
+                    "C",
+                    "D"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which cipher uses a fixed shift of letters along the alphabet and is one of the simplest forms of encryption?",
+                options: [
+                    "Caesar cipher",
+                    "vigenère cipher",
+                    "hill cipher",
+                    "playfair cipher"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In the Playfair Cipher, if a pair of letters appears in the same row of the key table, how is it encrypted?",
+                options: [
+                    "A. By replacing each letter with the letter below it",
+                    "B. By replacing each letter with the letter to its right",
+                    "C. By swapping the two letters",
+                    "D. By leaving the pair unchanged"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the primary reason why asymmetric encryption is considered more complex than symmetric encryption?",
+                options: [
+                    "Asymmetric encryption does not require any additional computational resources",
+                    "Symmetric encryption has a more complex key distribution process than asymmetric",
+                    "Asymmetric encryption employs two different keys for encryption and decryption.",
+                    "Asymmetric encryption uses simpler algorithms that are easier to implement"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In Symmetric Encryption, what is used by both the sender and the receiver for both encryption and decryption purposes?",
+                options: [
+                    "A Public Key and a Private Key",
+                    "A Digital Signature",
+                    "The same key",
+                    "A Hash Function"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Q3. The formula “C = (P + k) mod 26” is used in which cipher?",
+                options: [
+                    "a) Playfair cipher",
+                    "b) Hill cipher",
+                    "c) Caesar cipher",
+                    "d) Vigenère cipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which term refers to the study of both encryption and code breaking?",
+                options: [
+                    "A. Cryptography",
+                    "B. Cryptanalysis",
+                    "C. Cryptology",
+                    "D. Ciphertext"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In the Caesar cipher with key k=3 , what is the ciphertext of the letter 'X'?",
+                options: [
+                    "A",
+                    "Y",
+                    "Z",
+                    "C"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "The Encryption Rule ......",
+                options: [
+                    "C = E (P) = (P+K) MOD 26",
+                    "c = E (p) = (p-k) mod 26",
+                    "c = E (p) = (p*k) mod 26",
+                    "c = E (p) = (p÷k) mod 26"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "With the keyword \"KEY\" in a Vigenère cipher, what is the ciphertext for the plaintext \"CYBER\"?",
+                options: [
+                    "MMNRIP",
+                    "MCZOV",
+                    "DRECBΗΜ",
+                    "DRESCBH"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Encrypt \"CYBER SECURITY\" by algorithm Caesar cipher, key = 3",
+                options: [
+                    "FBEHU VHFUXLWB",
+                    "HFDYGHVH",
+                    "JHXFXUVHFXU",
+                    "None of them"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In the Caesar cipher, each letter is replaced by which?",
+                options: [
+                    "A fixed number of positions down the alphabet.",
+                    "a random letter",
+                    "the letter from the next word",
+                    "the previous letter"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Why we use Modern Encryption?",
+                options: [
+                    "privacy",
+                    "data Integrity",
+                    "authentication",
+                    "All of the above."
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "In a substitution cipher, what does the cipher do to the plaintext letters?",
+                options: [
+                    "rearranges them",
+                    "Replaces them with other letters.",
+                    "shifts them by a fixed number",
+                    "groups them into pairs"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the Playfair cipher based on?",
+                options: [
+                    "26-letter alphabet",
+                    "A 5x5 matrix of letters.",
+                    "shift of 13 positions",
+                    "binary numbers"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What are the two main types of modern encryption?",
+                options: [
+                    "classical and block",
+                    "Symmetric and asymmetric.",
+                    "stream and transposition",
+                    "public and private"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is a block cipher?",
+                options: [
+                    "encrypts one bit at a time",
+                    "Encrypts fixed-size blocks of data.",
+                    "encrypts entire files",
+                    "encrypts only text"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In asymmetric encryption, what are the two keys called?",
+                options: [
+                    "shared and public",
+                    "Private and public.",
+                    "block and stream",
+                    "plain and cipher"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is used in symmetric encryption?",
+                options: [
+                    "Rsa",
+                    "AES",
+                    "Diffie-hellman",
+                    "El-gamal"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "The Playfair cipher encrypts messages by:",
+                options: [
+                    "Substituting each letter with a fixed shift",
+                    "Using a 5x5 matrix of letters as a key",
+                    "Multiplying matrices of plaintext and key values",
+                    "Using multiple Caesar ciphers sequentially"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is not a type of modern encryption?",
+                options: [
+                    "RSA",
+                    "DES",
+                    "Vigenère",
+                    "AES"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which symmetric block cipher allows the use of variable-length keys ranging from 32 bits to 448 bits?",
+                options: [
+                    "International Data Encryption Algorithm (IDEA)",
+                    "Data Encryption Standard (DES)",
+                    "Triple DES (3DES)",
+                    "Blowfish"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Which of the following is NOT a reason for using Modern Encryption?",
+                options: [
+                    "Privacy",
+                    "Data Integrity",
+                    "Authentication",
+                    "Data Compression"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "The Vigenère cipher is considered a polyalphabetic substitution cipher because it:",
+                options: [
+                    "Uses a series of different Caesar ciphers based on a keyword.",
+                    "Replaces each letter with a fixed letter some positions down the alphabet.",
+                    "Encrypts pairs of letters at a time using a 5x5 grid.",
+                    "Uses matrix multiplication to transform blocks of letters."
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following is NOT a type of Block Cipher mentioned in the course?",
+                options: [
+                    "DES",
+                    "Blowfish",
+                    "AES",
+                    "RC4"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Which of the following is a classical encryption method?",
+                options: [
+                    "A) AES",
+                    "B) RSA",
+                    "C) Vigenère Cipher",
+                    "D) Blowfish"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which cipher uses a series of Caesar ciphers with different shift values based on a keyword?",
+                options: [
+                    "Vigenère Cipher.",
+                    "All of the above",
+                    "A binary representation of characters",
+                    "None of the above"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following cipher types is considered a \"shift cipher\"?",
+                options: [
+                    "Caesar cipher",
+                    "Hill cipher",
+                    "Non of Them",
+                    "Playfair cipher"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the main difference between simple substitution and polyalphabetic substitution ciphers?",
+                options: [
+                    "Simple substitution uses numbers, while polyalphabetic uses letters",
+                    "Simple substitution uses one alphabet, polyalphabetic uses multiple alphabets",
+                    "Simple substitution uses keys, polyalphabetic does not",
+                    "Polyalphabetic substitution uses transposition"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the context of asymmetric encryption, what is a public key?",
+                options: [
+                    "A key that is shared between multiple users for symmetric encryption",
+                    "A key that is kept secret and used to decrypt messages encrypted with the public key",
+                    "A key that can be shared openly to encrypt messages intended for the owner of the corresponding private key.",
+                    "A key that is typically longer than the private key, ensuring greater security in the encryption process"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the difference between block cipher and stream cipher?",
+                options: [
+                    "A. Block ciphers work on blocks of data; stream ciphers work bit by bit",
+                    "B. Stream ciphers are slower",
+                    "C. Block ciphers are only for images",
+                    "D. Stream ciphers use two keys"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "How is the Vigenère Cipher applied to a plaintext message?",
+                options: [
+                    "A) By replacing every two letters using a 5x5 matrix",
+                    "B) By shifting all characters by the same fixed number",
+                    "C) By applying a sequence of multiple Caesar ciphers with different shift values, based on a repeated keyword matching the plaintext length.",
+                    "D) By converting all letters into binary and summing them numerically"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "To decrypt in the Hill Cipher, we need:",
+                options: [
+                    "A) The inverse matrix mod 27",
+                    "B) The inverse matrix mod 26",
+                    "C) Only the determinant",
+                    "D) No key is needed"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the size of the matrix used in Playfair cipher?",
+                options: [
+                    "4 x 4",
+                    "5 x 5",
+                    "6 x 6",
+                    "3 x 3"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which cipher uses matrix multiplication and converts letters into numbers before encryption?",
+                options: [
+                    "A) Caesar Cipher",
+                    "B) Hill Cipher",
+                    "C) Vigenère Cipher",
+                    "D) Playfair Cipher"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "2. In asymmetric encryption, which key is shared publicly?",
+                options: [
+                    "A) srivate key",
+                    "B) session key",
+                    "C) Public key",
+                    "D) secret key"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which term describes the process of converting ciphertext back to plaintext?",
+                options: [
+                    "Encryption",
+                    "Cryptology",
+                    "Decryption",
+                    "Hashing"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which cipher uses a 5x5 table for encryption?",
+                options: [
+                    "Caesar cipher",
+                    "Vigenère cipher",
+                    "Playfair cipher.",
+                    "Hill cipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What type of data format is “.mp3”?",
+                options: [
+                    "Text",
+                    "Image",
+                    "Voice",
+                    "Video"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "With the keyword \"QUIZ\" and the plaintext \"RESULT,\" what is the resulting ciphertext in the Vigenère cipher?",
+                options: [
+                    "HYATBN",
+                    "MKVHF",
+                    "KHUYGFC",
+                    "CGFDT"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In the Hill Cipher, letters are represented as",
+                options: [
+                    "Colors",
+                    "Sounds",
+                    "Numbers",
+                    "Shapes"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In a Caesar cipher, if the shift is 3, which letter does the letter 'A' become?",
+                options: [
+                    "D", 
+                    "A",
+                    "L",
+                    "Y"
+                ],
+                correctIndex: 0 
+            },
+            {
+                question: "Why do we need Modern Encryption, as explained in the lecture?",
+                options: [
+                    "A) To reduce the file size during transmission",
+                    "B) To make network cables more efficient",
+                    "C) To ensure privacy, integrity, and authentication, and to provide mechanisms for digital signatures.",
+                    "D) To improve screen resolution when displaying data"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In the Playfair Cipher, if a pair has two identical letters (like 'EE'):",
+                options: [
+                    "A) Leave them unchanged",
+                    "B) Remove one",
+                    "C) Insert a filler letter (like 'X') between them",
+                    "D) Replace both with 'Z'"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In Vigenère cipher, if the plaintext is \"APPLE\" and the keyword is \"FRUIT\", what is the first letter of the ciphertext?",
+                options: [
+                    "R",
+                    "F",
+                    "C",
+                    "D"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the encryption formula for Caesar cipher?",
+                options: [
+                    "C = (P - K) mod 26",
+                    "C = (P + K) mod 26.",
+                    "C = (P * K) mod 26",
+                    "C = (P / K) mod 26"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is a modern encryption algorithm?",
+                options: [
+                    "A. Playfair Cipher",
+                    "B. Hill Cipher",
+                    "C. Blowfish",
+                    "D. Vigenère Cipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In Vigenère Cipher, if the plaintext is “HELLOWA3R” and the key is “KEY”, what happens during encryption?",
+                options: [
+                    "Each letter of HELLOWA3R is shifted by letters from the word KEY.",
+                    "Only vowels are changed.",
+                    "Letters are reversed and then shifted.",
+                    "Every letter becomes a number."
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "In playfair cipher, if two letters in a pair are the same, what do we do?",
+                options: [
+                    "leave them as is",
+                    "Insert \"X\" after the first letter",
+                    "delete them",
+                    "replace with another letter"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which statement correctly distinguishes classical encryption from modern encryption?",
+                options: [
+                    "Classical encryption uses very complex mathematical transformations",
+                    "Classical encryption employs two keys (public and private)",
+                    "Classical encryption mainly operates on letters rather than bits.",
+                    "Classical encryption is irreversible by design"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the study of principles and methods for deciphering ciphertext without knowing the key?",
+                options: [
+                    "Cryptography",
+                    "Cryptology",
+                    "Steganography",
+                    "Cryptanalysis"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "In the Vigenère cipher, what is done if the keyword is shorter than the plaintext?",
+                options: [
+                    "The message is truncated",
+                    "The keyword is repeated",
+                    "Only part of the message is encrypted",
+                    "A new key is generated"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the Hill Cipher, what is the essential condition for the key matrix to be valid for decryption?",
+                options: [
+                    "It must contain only prime numbers",
+                    "The determinant of the matrix must be invertible modulo 26.",
+                    "The sum of all rows must equal zero",
+                    "It must be symmetric along the main diagonal"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the basic mathematical operation used by the Hill Cipher to encrypt blocks of text?",
+                options: [
+                    "Substitution Tables",
+                    "Random Permutation",
+                    "Simple Shifting",
+                    "Matrix Multiplication"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What are the two main types of modern encryption?",
+                options: [
+                    "stream and transposition",
+                    "Symmetric and asymmetric.",
+                    "classical and block",
+                    "public and private"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "According to the presentation, Symmetric key and Asymmetric key are types of:",
+                options: [
+                    "Classical Encryption",
+                    "Modern Encryption",
+                    "Digital Signatures",
+                    "Data Types"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the Hill Cipher, if a 3×3 key matrix is ■■used, how many characters are encrypted in each step?",
+                options: [
+                    "A. 2",
+                    "B. 3",
+                    "C. 4",
+                    "D. 9"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is a characteristic of a symmetric encryption algorithm?",
+                options: [
+                    "it uses two different keys for encryption and decryption",
+                    "it is slower than asymmetric encryption",
+                    "it is more secure than asymmetric encryption",
+                    "It uses the same key for encryption and decryption."
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "In the Hill cipher, what is the primary mathematical operation used for encryption?",
+                options: [
+                    "modular exponentiation",
+                    "Matrix multiplication.",
+                    "polynomial division",
+                    "vector dot product"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the total block size that DES operates on?",
+                options: [
+                    "48 bits",
+                    "56 bits",
+                    "64 Bits",
+                    "128 bits"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is a stream cipher?",
+                options: [
+                    "encrypts blocks of 64 bits",
+                    "Encrypted data one bit or byte at a time.",
+                    "uses two keys",
+                    "only for images"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What does DES stand for?",
+                options: [
+                    "digital encryption system",
+                    "Data encryption standard.",
+                    "direct encryption standard",
+                    "dual encryption system"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the block size of DES?",
+                options: [
+                    "128 bits",
+                    "64 Bits.",
+                    "56 bits",
+                    "32 bits"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many rounds does DES have?",
+                options: [
+                    "8",
+                    "16.",
+                    "32",
+                    "64"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the effective key size in DES?",
+                options: [
+                    "64 bits",
+                    "56 Bits.",
+                    "48 bits",
+                    "128 bits"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What does the initial permutation (IP) do in DES?",
+                options: [
+                    "encrypts the key",
+                    "Rearranges the bits of the plaintext.",
+                    "generates subkeys",
+                    "decrypts the message"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many S-boxes are in DES?",
+                options: [
+                    "4",
+                    "6",
+                    "8.",
+                    "16"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the purpose of the expansion permutation in DES?",
+                options: [
+                    "shrink the data",
+                    "To expand the right half from 32 to 48 bits.",
+                    "mix the key",
+                    "swap left and right halves"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the final step in DES encryption?",
+                options: [
+                    "initial permutation",
+                    "Inverse initial permutation.",
+                    "key schedule",
+                    "s-box substitution"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In DES key schedule, how are subkeys generated?",
+                options: [
+                    "random selection",
+                    "By permutations and shifts of the original key.",
+                    "adding bits",
+                    "hashing"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is a weakness of DES?",
+                options: [
+                    "too long key",
+                    "Short 56-bit key vulnerable to brute force.",
+                    "no rounds",
+                    "too many S-boxes"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "DES is an example of what type of cipher?",
+                options: [
+                    "stream cipher",
+                    "Feistel block cipher.",
+                    "asymmetric cipher",
+                    "hash function"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which encryption standard uses a 64-bit block size and a 56-bit key?",
+                options: [
+                    "AES",
+                    "Blowfish",
+                    "DES",
+                    "RSA"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "How many keys are generated in the entire encryption process using the DES",
+                options: [
+                    "1",
+                    "16",
+                    "6",
+                    "8"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many bits are input into any S-Box in the DES",
+                options: [
+                    "6",
+                    "8",
+                    "48",
+                    "64"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What happens during the Key Permutation step in DES?",
+                options: [
+                    "the key is expanded from 32 bits to 64 bits",
+                    "The 64-bit key is reduced to 56 bits, divided into two 28-bit halves, and circularly shifted left depending on the round.",
+                    "the key is used for error correction codes",
+                    "the key is divided and mixed randomly"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many total rounds does the DES enciphering computation involve, and what is the size of the sub-key used in each round?",
+                options: [
+                    "A. 8 rounds, with a 32-bit sub-key.",
+                    "B. 12 rounds, with a 64-bit sub-key.",
+                    "C. 16 rounds, with a 48-bit sub-key.",
+                    "D. 16 rounds, with a 56-bit sub-key."
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the main problem with the DES key that Blowfish tried to fix?",
+                options: [
+                    "It's too long",
+                    "It's too short (only 56-bit).",
+                    "It's made of letters",
+                    "It changes all the time"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is a characteristic of the Hill Cipher compared to other classical encryption systems?",
+                options: [
+                    "A. It substitutes only one letter at a time",
+                    "B. It uses 5×5 letter grids",
+                    "C. It is based on linear algebra and matrices to encrypt text",
+                    "D. It uses more than one key in the same encryption"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the size in bits of the input key of the DES",
+                options: [
+                    "48",
+                    "32",
+                    "128",
+                    "64"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "Modern encryption techniques are divided mainly into:",
+                options: [
+                    "Symmetric and Asymmetric",
+                    "Encoding and Decoding",
+                    "Plaintext and Cipher text",
+                    "Public and Private files"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following correctly differentiates between Block Ciphers and Stream Ciphers?",
+                options: [
+                    "Block ciphers encrypt one bit at a time, while stream ciphers encrypt a block of data",
+                    "Block ciphers are more suitable for hardware, while stream ciphers are more suitable for software",
+                    "Block ciphers work on Fixed-Size data blocks, while stream ciphers encrypt data bit by bit or byte by byte.",
+                    "Block ciphers always use different keys for each block, while stream ciphers use only one key."
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the total block size that DES operates on?",
+                options: [
+                    "48 bits",
+                    "56 bits",
+                    "64 Bits",
+                    "128 bits"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "A.jpg file is an example of:",
+                options: [
+                    "Text",
+                    "Audio",
+                    "Image",
+                    "Video"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Which of the following is a type of Symmetric Encryption?",
+                options: [
+                    "RSA",
+                    "DES",
+                    "Diffie-Hellman",
+                    "Elliptic Curve"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What does DES stand for?",
+                options: [
+                    "A) Digital Encryption System",
+                    "B) Data Encryption Standard",
+                    "C) Distributed Encoding Service",
+                    "D) Data Encoding Scheme"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the last operation in the DES algorithm?",
+                options: [
+                    "Inverse Permutation (IP■¹)",
+                    "Key mixing",
+                    "Expansion operation",
+                    "P-box permutation"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "The DES algorithm is a",
+                options: [
+                    "Block cipher",
+                    "Stream cipher",
+                    "Asymmetric encryption",
+                    "Hybrid encryption"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following statements about Block Cipher Modes of Operation is TRUE?",
+                options: [
+                    "In Electronic Codebook (ECB) mode, identical plaintext blocks always produce different ciphertext blocks.",
+                    "In Cipher Block Chaining (CBC) mode, each ciphertext block depends on both the current plaintext block and the previous ciphertext block.",
+                    "In Propagating Cipher Block Chaining (PCBC) mode, only the first block depends on the initialization vector (IV).",
+                    "In all block cipher modes, decryption can be done independently for each block without using previous results."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "When the same key is used to encrypt two different plaintexts in a stream cipher, what is the main risk?",
+                options: [
+                    "The ciphertexts become longer",
+                    "The messages will decrypt faster",
+                    "The two ciphertexts can be compared to find the key",
+                    "The key becomes stronger"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "Symmetric encryption is characterized by:",
+                options: [
+                    "Being slower and more complex",
+                    "Being faster and simpler",
+                    "Not using keys",
+                    "Using multiple keys per user"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following is used in Asymmetric Encryption?",
+                options: [
+                    "one shared key",
+                    "Public key and private key",
+                    "random key per session",
+                    "no keys used"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "3. Which statement about block and stream ciphers is true?",
+                options: [
+                    "A) stream ciphers encrypt data in fixed-size blocks.",
+                    "B) block ciphers are more suitable for hardware implementation.",
+                    "C) Stream ciphers encrypt one bit or byte at a time.",
+                    "D) block ciphers use a new key for every block."
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "6. In the Caesar Cipher, if the key = 3, then letter 'A' becomes:",
+                options: [
+                    "A. E",
+                    "B. C",
+                    "C. F",
+                    "D. B"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the main advantage of symmetric encryption?",
+                options: [
+                    "It provides non-repudiation.",
+                    "It is less complex and faster.",
+                    "It uses variable key lengths.",
+                    "It is ideal for key distribution."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many subkeys (Ki) are generated from the main key in DES?",
+                options: [
+                    "16",
+                    "8",
+                    "32",
+                    "12"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which operation in DES expands the right half of the data from 32 bits to 48 bits?",
+                options: [
+                    "A) Expansion operation.",
+                    "B) Substitution box",
+                    "C) Key permutation",
+                    "D) Initial permutation"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the name of the operation that occurs after the S-box substitution in the DES Cipher Function ($f$)?",
+                options: [
+                    "a. initial permutation",
+                    "b. expansion operation",
+                    "c. P-Box Permutation",
+                    "d. key mixing"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the function of the S-boxes in the DES algorithm?",
+                options: [
+                    "A. They expand the key bits",
+                    "B. They perform substitution to reduce 48 bits to 32 Bits.",
+                    "C. They swap left and right halves",
+                    "D. They perform the initial permutation"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "The Hill Cipher is a Polygraphic substitution cipher. What mathematical tool does the Hill Cipher primarily use to encipher a message?",
+                options: [
+                    "A. A shifting technique based on a keyword.",
+                    "B. A 5x5 key-containing table (matrix).",
+                    "C. Matrix multiplication (with a key matrix) modulo 26.",
+                    "D. Reversing or shifting letters by a fixed value (ROT13)"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "3. In the DES cipher function, how many S-boxes are used to process the 48-bit input from the expansion and key mixing",
+                options: [
+                    "A. 4 S-boxes",
+                    "B. 6 S-boxes",
+                    "C. 8 S-boxes",
+                    "D. 16 S-boxes"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the logical operation used in the 'Key mixing' step of the DES Cipher Function to combine the expanded data with the subkey?",
+                options: [
+                    "A. Bitwise XOR",
+                    "B. Addition (mod 2^32)",
+                    "C. Bitwise OR",
+                    "D. Multiplication"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What are the effective secret key size and the plaintext block size in the DES algorithm",
+                options: [
+                    "The key is 56 bits and the block is 64 bits",
+                    "The key is 128 bits and the block is 56 bits.",
+                    "The key is 56 bits and the block is 128 bits.",
+                    "The key is 64 bits and the block is 64 bits."
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which cipher technique replaces each plaintext letter by another letter a fixed number of positions down the alphabet?",
+                options: [
+                    "Vigenère Cipher",
+                    "Playfair Cipher",
+                    "Caesar Cipher",
+                    "Hill Cipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In each round of DES, what is the total output size from the S-boxes stage?",
+                options: [
+                    "6-bit",
+                    "64-bit",
+                    "48-bit",
+                    "32-bit"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What is the very first step performed on the 64-bit plaintext block in the DES enciphering computation?",
+                options: [
+                    "A. splitting into L_0 and R_0",
+                    "B. Initial Permutation (IP)",
+                    "C. xORing with the key",
+                    "D. s-box substitution"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "In the DES data structure, what is the step immediately following the Initial Permutation (IP)?",
+                options: [
+                    "The 64-bit block is split into 32-bit left ($L_0$) and right ($R_0$) halves.",
+                    "The 56-bit key is divided into $C_0$ and $D_0$ halves.",
+                    "The Final Permutation ($IP^{-1}$) is applied to the block.",
+                    "The Cipher Function ($f$) is applied to the right half ($R_0$)."
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "The ............ is the message after transformation",
+                options: [
+                    "plaintext",
+                    "Ciphertext",
+                    "encipher",
+                    "decipher"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the formats of image?",
+                options: [
+                    "'.png'",
+                    "'.tif'",
+                    "'.gif'",
+                    "All of the above"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "What is the original message called before encryption in cryptography?",
+                options: [
+                    "ciphertext",
+                    "key",
+                    "Plaintext.",
+                    "decipher"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In the Hill cipher, how are letters treated?",
+                options: [
+                    "single units",
+                    "As numbers in a matrix.",
+                    "pairs in a grid",
+                    "sounds"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Who designed Blowfish?",
+                options: [
+                    "ibm",
+                    "Bruce schneier.",
+                    "nist",
+                    "rsa labs"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the block size of Blowfish?",
+                options: [
+                    "128 bits",
+                    "64 Bits.",
+                    "56 bits",
+                    "32 bits"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "How many rounds does Blowfish use?",
+                options: [
+                    "8",
+                    "16.",
+                    "32",
+                    "64"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the variable key length range in Blowfish?",
+                options: [
+                    "32 to 128 bits",
+                    "32 to 448 Bits.",
+                    "56 to 256 bits",
+                    "64 to 512 bits"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Blowfish is a type of what cipher?",
+                options: [
+                    "stream cipher",
+                    "Feistel network block cipher.",
+                    "substitution only",
+                    "transposition"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What does the F-function in Blowfish use?",
+                options: [
+                    "S-boxes.",
+                    "only xor",
+                    "linear shifts",
+                    "no functions"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "How many S-boxes does Blowfish have?",
+                options: [
+                    "4.",
+                    "8",
+                    "16",
+                    "32"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the output size of each S-Box in DES?",
+                options: [
+                    "4 bits",
+                    "2 bits",
+                    "8 bits",
+                    "6 bits"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following best describes DES?",
+                options: [
+                    "Asymmetric key encryption algorithm",
+                    "Symmetric block cipher",
+                    "Stream cipher",
+                    "Hashing algorithm"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "What is the main purpose of encryption in databases?",
+                options: [
+                    "to protect data from unauthorized access or modification",
+                    "to increase database storage capacity",
+                    "to reduce data redundancy",
+                    "to improve data compression"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "The word “Wa3r” was sent using a cipher, but the hacker didn’t know the key. Trying to find the real message without the key is called:",
+                options: [
+                    "Encryption",
+                    "Cryptography",
+                    "Cryptanalysis",
+                    "Hashing"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which of the following statements correctly describes the main difference between symmetric and asymmetric encryption?",
+                options: [
+                    "Symmetric encryption uses different keys for encryption and decryption.",
+                    "A symmetric encryption uses the same key for both encryption and decryption.",
+                    "Symmetric encryption is generally faster but less secure than asymmetric encryption",
+                    "Asymmetric encryption is used for bulk data encryption due to its speed."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following applications can use Blowfish encryption?",
+                options: [
+                    "A. E-commerce payment gateways",
+                    "B. File and folder protection software",
+                    "C. Blockchain mining",
+                    "D. None of the above"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Which of the following best describes asymmetric encryption?",
+                options: [
+                    "A) Uses one key shared by all users",
+                    "B) Uses a public key for encryption and a private key for decryption",
+                    "C) Uses only random keys generated per message",
+                    "D) Is faster but less secure than symmetric encryption"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Question: How many S-boxes are used in the Blowfish algorithm?",
+                options: [
+                    "A. 2",
+                    "B. 4",
+                    "C. 8",
+                    "D. 16"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "The Blowfish algorithm is a",
+                options: [
+                    "Symmetric block cipher",
+                    "Asymmetric block cipher",
+                    "Stream cipher",
+                    "Public key algorithm"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Which statement about block and stream ciphers is correct?",
+                options: [
+                    "Block cipher works on groups of data",
+                    "Stream cipher is used for large files only",
+                    "Stream cipher changes a full block at once",
+                    "Block cipher works one bit at a time"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "How many rounds does the Blowfish algorithm have?",
+                options: [
+                    "all of the above",
+                    "42 rounds",
+                    "16 rounds.",
+                    "8 rounds"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What type of cryptographic algorithm is Blowfish considered",
+                options: [
+                    "Stream cipher",
+                    "Public-key cipher",
+                    "Feistel-based block cipher",
+                    "Hash function"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "How many S-boxes does Blowfish use, and how many entries does each contain?",
+                options: [
+                    "4 S-boxes with 256 entries each",
+                    "2 S-boxes with 128 entries each",
+                    "8 S-boxes with 64 entries each",
+                    "1 S-box with 512 entries"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Blowfish block size is",
+                options: [
+                    "A. 128-bit",
+                    "B. 32-bit",
+                    "C. 64-bit",
+                    "D. 48-bit"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "What is the maximum key size for the Blowfish algorithm?",
+                options: [
+                    "A. 128 bits",
+                    "B. 64 bits",
+                    "C. 256 bits",
+                    "D. 512 bits"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "The P-array in Blowfish consists of",
+                options: [
+                    "A. 16 subkeys",
+                    "B. 18 subkeys",
+                    "C. 32 subkeys",
+                    "D. 10 subkeys"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "Question: What is the key size (in bits) used in the Blowfish algorithm?",
+                options: [
+                    "A. 448",
+                    "B. 64",
+                    "C. 8",
+                    "D. 256"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "Blowfish is a type of:",
+                options: [
+                    "a. symmetric encryption",
+                    "b. asymmetric encryption",
+                    "c. hashing algorithm",
+                    "d. compression method"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "What is the final operation applied to the output of the 16th round to produce the ciphertext?",
+                options: [
+                    "Initial Permutation (IP)",
+                    "P-Box Permutation",
+                    "Expansion Permutation",
+                    "Inverse Initial Permutation (IP■¹)"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "3. Which classical cipher encrypts plaintext by using a repeated keyword to perform a series of Caesar ciphers with different shift values?",
+                options: [
+                    "a) hill cipher",
+                    "b) playfair cipher",
+                    "C) VIGENÈRE CIPHER.",
+                    "d) simple substitution"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "In Blowfish, the function F(xL) divides the input into four 8-bit parts. Which operation sequence best describes how it processes them?",
+                options: [
+                    "XOR, addition, and rotation",
+                    "Addition, XOR, then addition again (mod 2³²)",
+                    "Expansion, substitution, and permutation",
+                    "Substitution only"
+                ],
+                correctIndex: 1
+            }
+        ];
+
+
+        // 2. جلب عناصر DOM
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreEl = document.getElementById('score');
+        const finalScore = document.getElementById('final-score');
+        const finalPercentage = document.getElementById('final-percentage');
+        const progressBar = document.getElementById('progress-bar');
+
+        // 3. متغيرات حالة الاختبار
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        // 4. وظيفة تحميل السؤال
+        function loadQuestion() {
+            answerSelected = false;
+            feedback.textContent = '';
+            nextBtn.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            const q = questions[currentQuestionIndex];
+            
+            // عرض السؤال (مع رقم السؤال)
+            questionText.textContent = `Q${currentQuestionIndex + 1}: ${q.question}`;
+            
+            // تحديث عداد الأسئلة والنتيجة
+            questionCounter.textContent = `السؤال: ${currentQuestionIndex + 1} / ${questions.length}`;
+            scoreEl.textContent = `النتيجة: ${score}`;
+            
+            // تحديث شريط التقدم
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+            // إنشاء أزرار الاختيارات
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // تطبيق تنسيق LTR على الاختيارات لأنها بالإنجليزية
+                button.classList.add('block', 'w-full', 'p-4', 'border', 'border-gray-300', 'rounded-lg', 'transition-colors', 'duration-200', 'hover:bg-indigo-50', 'focus:outline-none', 'focus:ring-2', 'focus:ring-indigo-300', 'ltr-text');
+                
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // 5. وظيفة اختيار الإجابة
+        function selectAnswer(selectedIndex, selectedButton) {
+            if (answerSelected) return; // منع الاختيار المتعدد
+            answerSelected = true;
+
+            const correctIndex = questions[currentQuestionIndex].correctIndex;
+
+            // تعطيل جميع الأزرار
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+            });
+
+            if (selectedIndex === correctIndex) {
+                // إجابة صحيحة
+                score++;
+                selectedButton.classList.add('correct');
+                feedback.textContent = 'إجابة صحيحة!';
+                feedback.style.color = '#059669'; // أخضر
+            } else {
+                // إجابة خاطئة
+                selectedButton.classList.add('incorrect');
+                feedback.textContent = 'إجابة خاطئة!';
+                feedback.style.color = '#dc2626'; // أحمر
+                
+                // إظهار الإجابة الصحيحة
+                optionsContainer.children[correctIndex].classList.add('correct-answer');
+            }
+
+            // إظهار زر "التالي"
+            nextBtn.classList.remove('hidden');
+        }
+
+        // 6. وظيفة الانتقال للسؤال التالي
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // 7. وظيفة إظهار النتائج
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            finalScore.textContent = `لقد أجبت بشكل صحيح على ${score} من ${questions.length} سؤال.`;
+            finalPercentage.textContent = `${percentage}%`;
+            
+            if (percentage >= 80) {
+                finalPercentage.style.color = '#059669'; // أخضر
+            } else if (percentage >= 50) {
+                finalPercentage.style.color = '#f59e0b'; // برتقالي
+            } else {
+                finalPercentage.style.color = '#dc2626'; // أحمر
+            }
+        }
+
+        // 8. وظيفة إعادة الاختبار
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // 9. ربط الأحداث
+        nextBtn.onclick = nextQuestion;
+        restartBtn.onclick = restartQuiz;
+
+        // 10. بدء الاختبار
+        loadQuestion();
+    </script>
+</body>
+</html>
